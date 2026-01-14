@@ -1,0 +1,190 @@
+<div class="tab-panel">
+  <div class="panel-header">
+    <h2>Home - Today's Overview</h2>
+    <div class="date-info">
+      <span>{{ currentDate }}</span>
+      <div class="download-buttons">
+        <button class="btn btn-primary btn-sm" (click)="downloadCombinedPDF()" [disabled]="loading || (todayWorks.length === 0 && todayStockAssignments.length === 0)">
+          📄 Download PDF Report
+        </button>
+        <button class="btn btn-secondary btn-sm" (click)="downloadTextReport()" [disabled]="loading || (todayWorks.length === 0 && todayStockAssignments.length === 0)">
+          📝 Download Text Report
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-section">
+    <div class="spinner"></div>
+    <p>Loading today's data...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="alert alert-error">{{ errorMessage }}</div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading && !errorMessage" class="main-content">
+    <!-- Today's Summary Cards -->
+    <!-- <div class="summary-cards"> -->
+      <!-- <div class="summary-card work-card">
+        <div class="card-header">
+          <h3>Today's Works</h3>
+          <span class="count-badge">{{ todayWorks.length }}</span>
+        </div>
+        <div class="card-content">
+          <p class="card-description">Works scheduled for today</p>
+          <div class="status-breakdown">
+            <span class="status-item pending">
+              <span class="status-dot" style="background-color: #ffc107;"></span>
+              Pending: {{ getPendingWorksCount() }}
+            </span>
+            <span class="status-item in-progress">
+              <span class="status-dot" style="background-color: #17a2b8;"></span>
+              In Progress: {{ getInProgressWorksCount() }}
+            </span>
+            <span class="status-item completed">
+              <span class="status-dot" style="background-color: #28a745;"></span>
+              Completed: {{ getCompletedWorksCount() }}
+            </span>
+          </div>
+        </div>
+      </div> -->
+
+      <!-- <div class="summary-card stock-card">
+        <div class="card-header">
+          <h3>Today's Stock Items</h3>
+          <span class="count-badge">{{ todayStockItems.length }}</span>
+        </div>
+        <div class="card-content">
+          <p class="card-description">Inventory items for today</p>
+          <div class="status-breakdown">
+            <span class="status-item assigned">
+              <span class="status-dot" style="background-color: #ffc107;"></span>
+              Assigned: {{ getAssignedStockItemsCount() }}
+            </span>
+            <span class="status-item in-progress">
+              <span class="status-dot" style="background-color: #17a2b8;"></span>
+              In Progress: {{ getInProgressStockItemsCount() }}
+            </span>
+            <span class="status-item completed">
+              <span class="status-dot" style="background-color: #28a745;"></span>
+              Completed: {{ getCompletedStockItemsCount() }}
+            </span>
+          </div>
+        </div>
+      </div> -->
+    <!-- </div> -->
+
+    <!-- Today's Details -->
+    <div class="details-section">
+      <!-- Today's Works -->
+      <div class="detail-section">
+        <div class="section-header">
+          <h3>Today's Works</h3>
+          <span class="item-count">{{ todayWorks.length }} items</span>
+        </div>
+        
+        <div *ngIf="todayWorks.length === 0" class="no-data">
+          <p>📋 No works scheduled for today</p>
+        </div>
+        
+        <div *ngIf="todayWorks.length > 0" class="table-container">
+          <table>
+            <thead>
+              <tr>
+               <th>Sr.</th>
+               <th>Branch</th>
+               <th>Description</th>
+               <th>Assigned To</th>
+               <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let work of todayWorks; let i = index">
+                <td>{{i+1}}</td>
+              
+                <td>
+                  {{ work.Branch?.BraName || '-' }}
+                </td>
+                <td>
+                  <span class="Title-text">
+                    {{ work.description || 'No description' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="assigned-employees">
+                    <span *ngFor="let assignment of work.WorkAssignments; let last = last" class="employee-name">
+                      {{ assignment.Employee?.EmpName }}{{ !last ? ', ' : '' }}
+                    </span>
+                    <span *ngIf="!work.WorkAssignments || work.WorkAssignments.length === 0" class="no-assignment">
+                      Not assigned
+                    </span>
+                  </div>
+                </td>
+
+            
+              <td>
+                  <span class="status-badge" [style.background-color]="getWorkStatusColor(work.status)">
+                    {{ work.status }}
+                  </span>
+                </td>  
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Today's Stock Assignments -->
+      <div class="detail-section">
+        <div class="section-header">
+          <h3>Today's Stock Assignments</h3>
+          <span class="item-count">{{ todayStockAssignments.length }} items</span>
+        </div>
+        
+        <div *ngIf="todayStockAssignments.length === 0" class="no-data">
+          <p>📦 No stock assignments for today</p>
+        </div>
+        
+        <div *ngIf="todayStockAssignments.length > 0" class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Sr.</th>
+                <th>Stock Item</th>
+                <th>Quantity</th>
+                <th>Assigned To</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let assignment of todayStockAssignments; let i = index">
+                <td>
+                  <span >
+                   {{i+1}}
+                  </span>
+                </td>
+                <td>
+                  <strong>{{ assignment.TotalStock?.StockName || 'Unknown Stock' }}</strong>
+                </td>
+                <td>
+                  <span class="quantity-badge">📦 {{ assignment.assignedQuantity }}</span>
+                </td>
+                <td>
+                  <span class="employee-name">
+                    👤 {{ assignment.Employee?.EmpName || 'Unknown Employee' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="remarks-text">
+                    {{ assignment.remarks || 'No remarks' }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

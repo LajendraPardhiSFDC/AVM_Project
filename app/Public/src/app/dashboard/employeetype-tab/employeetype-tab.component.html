@@ -1,0 +1,67 @@
+<div class="tab-panel">
+  <div class="panel-header">
+    <h2>Employee Types Management</h2>
+    <button class="btn btn-primary" (click)="toggleForm()" [disabled]="loading">
+      {{ showForm ? 'Cancel' : 'Add New Employee Type' }}
+    </button>
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+  <div *ngIf="errorMessage" class="alert alert-error">{{ errorMessage }}</div>
+
+  <div *ngIf="showForm" class="form-container">
+    <h3>{{ isEditing ? 'Edit Employee Type' : 'Create New Employee Type' }}</h3>
+    <form [formGroup]="employeeTypeForm" (ngSubmit)="saveEmployeeType()">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Employee Type Name *</label>
+          <input type="text" formControlName="employeeTypeName" [class.invalid]="isFieldInvalid('employeeTypeName')">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="loading || employeeTypeForm.invalid">
+          {{ isEditing ? 'Update Employee Type' : 'Create Employee Type' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="resetForm()" [disabled]="loading">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-container">
+    <h3>Employee Types List</h3>
+    
+    <app-filter 
+      [fields]="filterFields" 
+      (filterChange)="onFilterChange($event)"
+      (filterReset)="onFilterReset()">
+    </app-filter>
+    
+    <div *ngIf="loading" class="spinner"></div>
+    <div *ngIf="!loading && employeeTypes.length === 0" class="no-data">
+      <p>No employee types found. Click "Add New Employee Type" to create one.</p>
+    </div>
+    <div *ngIf="!loading && employeeTypes.length > 0" class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Sr.</th>
+            <th>Employee Type Name</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let employeeType of employeeTypes; let i = index">
+            <td>{{ i+1 }}</td>
+            <td>{{ employeeType.employeeTypeName }}</td>
+            <td>
+              <button class="btn btn-success" (click)="editEmployeeType(employeeType)" [disabled]="loading">Edit</button>
+              <button class="btn btn-danger" (click)="deleteEmployeeType(employeeType.employeeTypeId!)" [disabled]="loading">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+

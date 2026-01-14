@@ -1,0 +1,120 @@
+<div class="tab-panel">
+  <div class="panel-header">
+    <h2>Employees Management</h2>
+    <button class="btn btn-primary" (click)="toggleForm()" [disabled]="loading">
+      {{ showForm ? 'Cancel' : 'Add New Employee' }}
+    </button>
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+  <div *ngIf="errorMessage" class="alert alert-error">{{ errorMessage }}</div>
+
+  <div *ngIf="showForm" class="form-container">
+    <h3>{{ isEditing ? 'Edit Employee' : 'Create New Employee' }}</h3>
+    <form [formGroup]="employeeForm" (ngSubmit)="saveEmployee()">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Employee Name *</label>
+          <input type="text" formControlName="EmpName" [class.invalid]="isFieldInvalid('EmpName')">
+        </div>
+        <div class="form-group">
+          <label>Date of Joining</label>
+          <input type="date" formControlName="EmpDoJ">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" formControlName="EmpAddress">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="number" formControlName="EmpPhone">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date of Birth</label>
+          <input type="date" formControlName="EmpDob">
+        </div>
+        <div class="form-group">
+          <label>Branch</label>
+          <select formControlName="branchId">
+            <option [ngValue]="null">Select Branch</option>
+            <option *ngFor="let branch of branches" [ngValue]="branch.branchId">
+              {{ branch.BraName }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Employee Type</label>
+          <select formControlName="employeeTypeId">
+            <option [ngValue]="null">Select Employee Type</option>
+            <option *ngFor="let type of employeeTypes" [ngValue]="type.employeeTypeId">
+              {{ type.employeeTypeName }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="loading || employeeForm.invalid">
+          {{ isEditing ? 'Update Employee' : 'Create Employee' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="resetForm()" [disabled]="loading">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-container">
+    <h3>Employees List</h3>
+    
+    <app-filter 
+      [fields]="filterFields" 
+      (filterChange)="onFilterChange($event)"
+      (filterReset)="onFilterReset()">
+    </app-filter>
+    
+    <div *ngIf="loading" class="spinner"></div>
+    <div *ngIf="!loading && employees.length === 0" class="no-data">
+      <p>No employees found. Click "Add New Employee" to create one.</p>
+    </div>
+    <div *ngIf="!loading && employees.length > 0" class="table-wrapper">
+      <table>
+      <thead>
+        <tr>
+          <th>Sr.</th>
+          <th>Name</th>
+          <th>Address</th>
+          <th>Phone</th>
+          <th>Date of Joining</th>
+          <th>Branch</th>
+          <th>Type</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let employee of employees; let i = index; trackBy: trackByEmployeeId">
+          <td>{{ i+1 }}</td>
+          <td>{{ employee.EmpName || '-' }}</td>
+          <td>{{ employee.EmpAddress || '-' }}</td>
+          <td>{{ employee.EmpPhone || '-' }}</td>
+          <td>{{ employee.EmpDoJ ? (employee.EmpDoJ | date:'short') : '-' }}</td>
+          <td>{{ employee.Branch?.BraName || '-' }}</td>
+          <td>{{ employee.EmployeeType?.employeeTypeName || '-' }}</td>
+          <td>
+            <button class="btn btn-success" (click)="editEmployee(employee)" [disabled]="loading">Edit</button>
+            <button class="btn btn-danger" (click)="deleteEmployee(employee.employeeId!)" [disabled]="loading">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+

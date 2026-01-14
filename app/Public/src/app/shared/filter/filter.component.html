@@ -1,0 +1,73 @@
+<div class="filter-container">
+  <div class="filter-header">
+    <button class="filter-toggle-btn" (click)="toggleFilter()" [class.active]="isExpanded">
+      <span class="filter-icon">🔍</span>
+      Filters
+      <span *ngIf="hasActiveFilters()" class="active-filter-indicator"></span>
+    </button>
+    <div *ngIf="hasActiveFilters()" class="active-filters-summary">
+      <span class="clear-all-btn" (click)="resetFilter()">Clear All</span>
+    </div>
+  </div>
+
+  <div *ngIf="isExpanded" class="filter-body">
+    <form [formGroup]="filterForm" class="filter-form">
+      <div class="filter-fields">
+        <div *ngFor="let field of fields" class="filter-field" [ngClass]="field.type">
+          <label [for]="'filter-' + field.name">{{ field.label }}</label>
+          
+          <!-- Text Input -->
+          <input 
+            *ngIf="field.type === 'text'"
+            type="text"
+            [id]="'filter-' + field.name"
+            [formControlName]="field.name"
+            [placeholder]="field.placeholder || 'Search ' + field.label"
+            class="filter-input"
+          >
+
+          <!-- Number Input -->
+          <input 
+            *ngIf="field.type === 'number'"
+            type="number"
+            [id]="'filter-' + field.name"
+            [formControlName]="field.name"
+            [placeholder]="field.placeholder || 'Enter ' + field.label"
+            class="filter-input"
+          >
+
+          <!-- Date Input -->
+          <input 
+            *ngIf="field.type === 'date'"
+            type="date"
+            [id]="'filter-' + field.name"
+            [formControlName]="field.name"
+            class="filter-input"
+          >
+
+          <!-- Select Dropdown -->
+          <select 
+            *ngIf="field.type === 'select'"
+            [id]="'filter-' + field.name"
+            [formControlName]="field.name"
+            class="filter-select"
+          >
+            <option value="">All {{ field.label }}</option>
+            <option *ngFor="let option of field.options" [value]="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button type="button" class="btn btn-primary" (click)="applyFilter()">
+          Apply Filters
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="resetFilter()">
+          Reset
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,97 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1>AVM Tracking Dashboard</h1>
+      <div class="user-info">
+        <span>Welcome, {{ currentUser?.userName || currentUser?.userUsername || 'User' }}</span>
+        <button class="btn btn-secondary" style="background-color: White;" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs Navigation -->
+  <div class="tabs-container">
+    <div class="tabs">
+      <button 
+        class="tab-button" 
+        [class.active]="activeTab === 'home'"
+        (click)="setActiveTab('home')">
+        <span>🏠</span> Home
+      </button>
+      <button 
+        class="tab-button" 
+        [class.active]="activeTab === 'branches'"
+        (click)="setActiveTab('branches')">
+        <span>🏢</span> Branches
+      </button>
+            <button 
+        class="tab-button" 
+        [class.active]="activeTab === 'employeetypes'"
+        (click)="setActiveTab('employeetypes')">
+        <span>🏷️</span> Employee Types
+      </button>
+      <button 
+        class="tab-button" 
+        [class.active]="activeTab === 'employees'"
+        (click)="setActiveTab('employees')">
+        <span>👨‍💼</span> Employees
+      </button>
+        <button 
+        class="tab-button" 
+        [class.active]="activeTab === 'stocks'"
+        (click)="setActiveTab('stocks')">
+        <span>📦</span> Stocks
+      </button>
+      <button 
+        class="tab-button" 
+        [class.active]="activeTab === 'assignments'"
+        (click)="setActiveTab('assignments')">
+        <span>📋</span> Inventory Assignments
+      </button>
+
+      <button 
+        class="tab-button" 
+        [class.active]="activeTab === 'work'"
+        (click)="setActiveTab('work')">
+        <span>🔧</span> Work
+      </button>
+
+        <button 
+        class="tab-button" 
+        [class.active]="activeTab === 'users'"
+        (click)="setActiveTab('users')">
+        <span>👥</span> Users
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+
+    <!-- Home Tab -->
+    <app-home-tab *ngIf="activeTab === 'home'"></app-home-tab>
+
+    <!-- Branches Tab -->
+    <app-branch-tab *ngIf="activeTab === 'branches'"></app-branch-tab>
+    
+    <!-- Employee Types Tab -->
+    <app-employeetype-tab *ngIf="activeTab === 'employeetypes'"></app-employeetype-tab>
+
+    <!-- Employees Tab -->
+    <app-employee-tab *ngIf="activeTab === 'employees'"></app-employee-tab>
+    
+    <!-- Stocks Tab -->
+    <app-stock-tab *ngIf="activeTab === 'stocks'"></app-stock-tab>
+    
+    <!-- Inventory Assignments Tab -->
+    <app-inventory-assignment-tab *ngIf="activeTab === 'assignments'"></app-inventory-assignment-tab>
+
+    <!-- Work Tab -->
+    <app-work-tab *ngIf="activeTab === 'work'"></app-work-tab>
+
+    <!-- Users Tab -->
+    <app-user-tab *ngIf="activeTab === 'users'"></app-user-tab>
+    
+</div>
+</div>

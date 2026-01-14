@@ -1,0 +1,73 @@
+<div class="tab-panel">
+  <div class="panel-header">
+    <h2>Branches Management</h2>
+    <button class="btn btn-primary" (click)="toggleForm()" [disabled]="loading">
+      {{ showForm ? 'Cancel' : 'Add New Branch' }}
+    </button>
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+  <div *ngIf="errorMessage" class="alert alert-error">{{ errorMessage }}</div>
+
+  <div *ngIf="showForm" class="form-container">
+    <h3>{{ isEditing ? 'Edit Branch' : 'Create New Branch' }}</h3>
+    <form [formGroup]="branchForm" (ngSubmit)="saveBranch()">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Branch Name *</label>
+          <input type="text" formControlName="BraName" [class.invalid]="isFieldInvalid('BraName')">
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" formControlName="BraAddress">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="loading || branchForm.invalid">
+          {{ isEditing ? 'Update Branch' : 'Create Branch' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="resetForm()" [disabled]="loading">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-container">
+    <h3>Branches List</h3>
+    
+    <app-filter 
+      [fields]="filterFields" 
+      (filterChange)="onFilterChange($event)"
+      (filterReset)="onFilterReset()">
+    </app-filter>
+    
+    <div *ngIf="loading" class="spinner"></div>
+    <div *ngIf="!loading && branches.length === 0" class="no-data">
+      <p>No branches found. Click "Add New Branch" to create one.</p>
+    </div>
+    <div *ngIf="!loading && branches.length > 0" class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Sr.</th>
+            <th>Branch Name</th>
+            <th>Address</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let branch of branches; let i= index">
+            <td>{{ i+1 }}</td>
+            <td>{{ branch.BraName || '-' }}</td>
+            <td>{{ branch.BraAddress || '-' }}</td>
+            <td>
+              <button class="btn btn-success" (click)="editBranch(branch)" [disabled]="loading">Edit</button>
+              <button class="btn btn-danger" (click)="deleteBranch(branch.branchId!)" [disabled]="loading">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+

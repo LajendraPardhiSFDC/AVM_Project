@@ -1,0 +1,86 @@
+<div class="login-container">
+  <div class="form-container">
+    <div class="login-header">
+      <h1>Welcome Back</h1>
+      <p>Sign in to your AVM Tracking account</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="alert alert-error">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Username Field -->
+      <div class="form-group">
+        <label for="userUsername">Username *</label>
+        <input
+          type="text"
+          id="userUsername"
+          formControlName="userUsername"
+          placeholder="Enter your username"
+          [class.invalid]="isFieldInvalid('userUsername')"
+          autocomplete="username"
+        />
+        <small *ngIf="isFieldInvalid('userUsername')" class="error-text">
+          {{ getFieldError('userUsername') }}
+        </small>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="userUserpassword">Password *</label>
+        <div style="position: relative;">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="userUserpassword"
+            formControlName="userUserpassword"
+            placeholder="Enter your password"
+            [class.invalid]="isFieldInvalid('userUserpassword')"
+            autocomplete="current-password"
+            style="padding-right: 45px;"
+          />
+          <button
+            type="button"
+            (click)="togglePasswordVisibility()"
+            style="
+              position: absolute;
+              right: 12px;
+              top: 50%;
+              transform: translateY(-50%);
+              background: none;
+              border: none;
+              cursor: pointer;
+              color: #666;
+              font-size: 14px;
+              padding: 4px 8px;
+            "
+            tabindex="-1"
+          >
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        <small *ngIf="isFieldInvalid('userUserpassword')" class="error-text">
+          {{ getFieldError('userUserpassword') }}
+        </small>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="loading || loginForm.invalid"
+        >
+          <span *ngIf="loading" class="spinner"></span>
+          {{ loading ? 'Signing in...' : 'Sign In' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+
+
+

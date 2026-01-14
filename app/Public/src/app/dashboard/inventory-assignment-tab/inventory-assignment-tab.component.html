@@ -1,0 +1,152 @@
+<div class="tab-panel">
+  <div class="panel-header">
+    <h2>Inventory Assignments Management</h2>
+    <button class="btn btn-primary" (click)="toggleForm()" [disabled]="loading">
+      {{ showForm ? 'Cancel' : 'Add New Assignment' }}
+    </button>
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+  <div *ngIf="errorMessage" class="alert alert-error">{{ errorMessage }}</div>
+
+  <!-- Assignment Form -->
+  <div *ngIf="showForm" class="form-container">
+    <h3>{{ isEditing ? 'Edit Assignment' : 'Create New Assignment' }}</h3>
+    <form [formGroup]="assignmentForm" (ngSubmit)="saveAssignment()">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Employee *</label>
+          <select formControlName="employeeId" [class.invalid]="isFieldInvalid('employeeId')">
+            <option [ngValue]="null">Select Employee</option>
+            <option *ngFor="let emp of employees" [ngValue]="emp.employeeId">
+              {{ emp.EmpName }} (ID: {{ emp.employeeId }})
+            </option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Stock Item *</label>
+          <select formControlName="stockId" [class.invalid]="isFieldInvalid('stockId')">
+            <option [ngValue]="null">Select Stock</option>
+            <option *ngFor="let stock of stocks" [ngValue]="stock.StockId">
+              {{ stock.StockName }} (Available: {{ stock.BalanceQty || 0 }})
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Assigned Quantity *</label>
+          <input type="number" formControlName="assignedQuantity" min="1" [class.invalid]="isFieldInvalid('assignedQuantity')">
+        </div>
+        <div class="form-group">
+          <label>Assignment Date</label>
+          <input type="date" formControlName="assignmentDate">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Remarks</label>
+          <textarea formControlName="remarks" rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="loading || assignmentForm.invalid">
+          {{ isEditing ? 'Update Assignment' : 'Create Assignment' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="resetForm()" [disabled]="loading">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Return Form Modal -->
+  <div *ngIf="showReturnForm" class="modal-overlay" (click)="closeReturnForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <h3>Return Inventory</h3>
+      <div *ngIf="selectedAssignment" class="return-info">
+        <p><strong>Employee:</strong> {{ selectedAssignment.Employee?.EmpName || 'N/A' }}</p>
+        <p><strong>Stock:</strong> {{ selectedAssignment.TotalStock?.StockName || 'N/A' }}</p>
+        <p><strong>Assigned:</strong> {{ selectedAssignment.assignedQuantity }}</p>
+        <p><strong>Already Returned:</strong> {{ selectedAssignment.returnedQuantity || 0 }}</p>
+        <p><strong>Max Returnable:</strong> {{ getMaxReturnable(selectedAssignment) }}</p>
+      </div>
+      <form [formGroup]="returnForm" (ngSubmit)="returnInventory()">
+        <div class="form-group">
+          <label>Return Quantity *</label>
+          <input type="number" formControlName="returnedQuantity" [max]="selectedAssignment ? getMaxReturnable(selectedAssignment) : 0" min="1" [class.invalid]="isFieldInvalid('returnedQuantity', returnForm)">
+        </div>
+        <div class="form-group">
+          <label>Return Date</label>
+          <input type="date" formControlName="returnDate">
+        </div>
+        <div class="form-group">
+          <label>Remarks</label>
+          <textarea formControlName="remarks" rows="3"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="loading || returnForm.invalid">Return Inventory</button>
+          <button type="button" class="btn btn-secondary" (click)="closeReturnForm()" [disabled]="loading">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Assignments List -->
+  <div class="table-container">
+    <div class="table-header">
+      <h3>Assignments List</h3>
+    </div>
+    
+    <app-filter 
+      [fields]="filterFields" 
+      (filterChange)="onFilterChange($event)"
+      (filterReset)="onFilterReset()">
+    </app-filter>
+    
+    <div *ngIf="loading" class="spinner"></div>
+    <div *ngIf="!loading && assignments.length === 0" class="no-data">
+      <p>No assignments found. Click "Add New Assignment" to create one.</p>
+    </div>
+    <div *ngIf="!loading && assignments.length > 0" class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Sr.</th>
+            <th>Employee</th>
+            <th>Stock</th>
+            <th>Assigned Qty</th>
+            <th>Returned Qty</th>
+            <th>Status</th>
+            <th>Assignment Date</th>
+            <th>Return Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let assignment of assignments;let i= index">
+            <td>{{ i+1}}</td>
+            <td>{{ assignment.Employee?.EmpName || 'N/A' }}</td>
+            <td>{{ assignment.TotalStock?.StockName || 'N/A' }}</td>
+            <td>{{ assignment.assignedQuantity }}</td>
+            <td>{{ assignment.returnedQuantity || 0 }}</td>
+            <td>
+              <span class="badge" [ngClass]="getStatusBadgeClass(assignment.status)">
+                {{ assignment.status || 'assigned' }}
+              </span>
+            </td>
+            <td>{{ assignment.assignmentDate ? (assignment.assignmentDate | date:'short') : '-' }}</td>
+            <td>{{ assignment.returnDate ? (assignment.returnDate | date:'short') : '-' }}</td>
+            <td>
+              <button class="btn btn-success" (click)="editAssignment(assignment)" [disabled]="loading">Edit</button>
+              <button *ngIf="getMaxReturnable(assignment) > 0" class="btn btn-warning" (click)="openReturnForm(assignment)" [disabled]="loading">Return</button>
+              <button class="btn btn-danger" (click)="deleteAssignment(assignment.assignmentId!)" [disabled]="loading">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
