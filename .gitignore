@@ -82,3 +82,9 @@ jspm_packages/
 
 # DynamoDB Local files
 .dynamodb/
+
+# Angular specific files
+app/Public/.angular/
+app/Public/dist/
+app/Public/node_modules/
+*.tgz

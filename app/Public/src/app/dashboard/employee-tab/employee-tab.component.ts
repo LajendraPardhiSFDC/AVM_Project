@@ -222,27 +222,31 @@ export class EmployeeTabComponent implements OnInit {
   private applyFilters(): void {
     let filtered = [...this.allEmployees];
 
-    if (this.activeFilters.employeeName) {
+    if (this.activeFilters.employeeName && this.activeFilters.employeeName.trim()) {
+      const searchTerm = this.activeFilters.employeeName.toLowerCase().trim();
       filtered = filtered.filter(employee => 
-        employee.EmpName?.toLowerCase().includes(this.activeFilters.employeeName.toLowerCase())
+        employee.EmpName && employee.EmpName.toLowerCase().includes(searchTerm)
       );
     }
 
     if (this.activeFilters.branchId) {
+      const branchId = parseInt(this.activeFilters.branchId);
       filtered = filtered.filter(employee => 
-        employee.branchId === this.activeFilters.branchId
+        employee.branchId === branchId
       );
     }
 
     if (this.activeFilters.employeeTypeId) {
+      const employeeTypeId = parseInt(this.activeFilters.employeeTypeId);
       filtered = filtered.filter(employee => 
-        employee.employeeTypeId === this.activeFilters.employeeTypeId
+        employee.employeeTypeId === employeeTypeId
       );
     }
 
-    if (this.activeFilters.phone) {
+    if (this.activeFilters.phone && this.activeFilters.phone.trim()) {
+      const phoneSearch = this.activeFilters.phone.trim();
       filtered = filtered.filter(employee => 
-        employee.EmpPhone?.toString().includes(this.activeFilters.phone)
+        employee.EmpPhone && employee.EmpPhone.toString().includes(phoneSearch)
       );
     }
 

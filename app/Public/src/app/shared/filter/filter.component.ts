@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 
 export interface FilterField {
@@ -14,13 +14,15 @@ export interface FilterField {
   templateUrl: './filter.component.html',
   styleUrls: ['./filter.component.css']
 })
-export class FilterComponent implements OnInit {
+export class FilterComponent implements OnInit, OnChanges {
   @Input() fields: FilterField[] = [];
+  @Input() autoApply: boolean = true; // New option for auto-apply
   @Output() filterChange = new EventEmitter<any>();
   @Output() filterReset = new EventEmitter<void>();
 
   filterForm: FormGroup;
   isExpanded = false;
+  private debounceTimer: any;
 
   constructor(private fb: FormBuilder) {
     this.filterForm = this.fb.group({});
@@ -30,12 +32,37 @@ export class FilterComponent implements OnInit {
     this.initializeForm();
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['fields'] && !changes['fields'].firstChange) {
+      this.initializeForm();
+    }
+  }
+
   private initializeForm(): void {
     const formControls: any = {};
     this.fields.forEach(field => {
       formControls[field.name] = [''];
     });
     this.filterForm = this.fb.group(formControls);
+    
+    // Set up value changes for auto-apply
+    if (this.autoApply) {
+      this.filterForm.valueChanges.subscribe(() => {
+        this.onValueChange();
+      });
+    }
+  }
+
+  private onValueChange(): void {
+    // Clear existing timer
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer);
+    }
+    
+    // Set new timer for debounce (300ms)
+    this.debounceTimer = setTimeout(() => {
+      this.applyFilter();
+    }, 300);
   }
 
   toggleFilter(): void {

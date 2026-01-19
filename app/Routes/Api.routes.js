@@ -155,6 +155,9 @@ module.exports = (app) => {
   // Retrieve all Works
   app.get("/apis/Work", cross.cross, Work.findAll);
 
+  // Download Works as Excel
+  app.get("/apis/Work/excel", cross.cross, Work.downloadExcel);
+
   // Retrieve a single Work by workId
   app.get("/apis/Work/:workId", cross.cross, Work.findOne);
 

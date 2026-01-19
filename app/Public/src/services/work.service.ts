@@ -53,6 +53,31 @@ export class WorkService {
   updateAssignmentStatus(assignmentId: number, statusData: any): Observable<any> {
     return this.http.put<any>(`${this.baseUrl}/WorkAssignment/${assignmentId}/status`, statusData, { headers: this.getHeaders() });
   }
+
+  // Download Works as Excel
+  downloadExcel(filters?: any): Observable<Blob> {
+    let url = `${this.baseUrl}/Work/excel`;
+    
+    if (filters && Object.keys(filters).length > 0) {
+      const params = new URLSearchParams();
+      
+      if (filters.title) params.append('title', filters.title);
+      if (filters.status) params.append('status', filters.status);
+      if (filters.branchId) params.append('branchId', filters.branchId.toString());
+      if (filters.employeeId) params.append('employeeId', filters.employeeId.toString());
+      if (filters.startDate) params.append('startDate', filters.startDate);
+      if (filters.endDate) params.append('endDate', filters.endDate);
+      
+      if (params.toString()) {
+        url += `?${params.toString()}`;
+      }
+    }
+    
+    return this.http.get(url, { 
+      headers: this.getHeaders(), 
+      responseType: 'blob' 
+    });
+  }
 }
 
 // TypeScript interfaces

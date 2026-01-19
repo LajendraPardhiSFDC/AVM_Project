@@ -1,8 +1,8 @@
 <div class="tab-panel">
   <div class="panel-header">
     <h2>Works Management</h2>
-      <button style="width: 20%;" class="btn btn-primary" (click)="downloadWorkPDF()" [disabled]="loading">
-        📥 Download PDF
+      <button style="width: 20%;" class="btn btn-primary" (click)="downloadWorkExcel()" [disabled]="loading">
+        📥 Download Excel
       </button>
     <button class="btn btn-primary" (click)="toggleForm()" [disabled]="loading">
       {{ showForm ? 'Cancel' : 'Add New Work' }}
@@ -91,6 +91,7 @@
     
     <app-filter 
       [fields]="filterFields" 
+      [autoApply]="true"
       (filterChange)="onFilterChange($event)"
       (filterReset)="onFilterReset()">
     </app-filter>

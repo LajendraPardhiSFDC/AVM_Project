@@ -331,29 +331,42 @@ export class WorkTabComponent implements OnInit {
     this.filteredWorks = this.allWorks.filter(work => {
       let matches = true;
 
-      if (filters.title) {
-        matches = matches && work.title.toLowerCase().includes(filters.title.toLowerCase());
+      // Title filter - case insensitive search
+      if (filters.title && filters.title.trim()) {
+        const searchTerm = filters.title.toLowerCase().trim();
+        matches = matches && !!(work.title && work.title.toLowerCase().includes(searchTerm));
       }
 
-      if (filters.status) {
+      // Status filter - exact match
+      if (filters.status && filters.status.trim()) {
         matches = matches && work.status === filters.status;
       }
 
+      // Branch filter - numeric comparison
       if (filters.branchId) {
-        matches = matches && work.branchId === filters.branchId;
+        const branchId = parseInt(filters.branchId);
+        matches = matches && work.branchId === branchId;
       }
 
+      // Start date filter - handle date comparison properly
       if (filters.startDate) {
-        matches = matches && work.work_date != null && work.work_date >= filters.startDate;
+        const workDate = work.work_date ? new Date(work.work_date) : null;
+        const startDate = new Date(filters.startDate);
+        matches = matches && !!(workDate && workDate >= startDate);
       }
 
+      // End date filter - handle date comparison properly
       if (filters.endDate) {
-        matches = matches && work.work_date != null && work.work_date <= filters.endDate;
+        const workDate = work.work_date ? new Date(work.work_date) : null;
+        const endDate = new Date(filters.endDate);
+        matches = matches && !!(workDate && workDate <= endDate);
       }
 
+      // Employee filter - check if work has assigned employee
       if (filters.employeeId) {
-        matches = matches && Boolean(work.WorkAssignments) && 
-          work.WorkAssignments!.some((assignment: WorkAssignment) => assignment.employeeId === filters.employeeId);
+        const employeeId = parseInt(filters.employeeId);
+        matches = matches && !!(work.WorkAssignments && work.WorkAssignments.length > 0 && 
+          work.WorkAssignments.some((assignment: WorkAssignment) => assignment.employeeId === employeeId));
       }
 
       return matches;
@@ -401,261 +414,53 @@ export class WorkTabComponent implements OnInit {
     this.selectedWork = null;
   }
 
-  downloadWorkPDF(): void {
+  downloadWorkExcel(): void {
     this.loading = true;
     this.errorMessage = '';
     
     try {
-      // Use filtered works instead of all works
-      const worksToExport = this.filteredWorks;
+      // Use current filters for the Excel download
+      const filters = this.currentFilters;
       
-      // Check if works are filtered by date
-      const hasDateFilter = this.currentFilters?.startDate || this.currentFilters?.endDate;
-      
-      if (hasDateFilter && worksToExport.length > 0) {
-        // Group filtered works by date
-        const groupedWorks = this.groupWorksByDate(worksToExport);
-        
-        // Create PDF content for each date
-        const pdfContent = this.generateDateWisePDFContent(groupedWorks);
-        
-        // Create blob and download
-        const blob = new Blob([pdfContent], { type: 'application/pdf' });
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        
-        // Use the filtered date range in filename
-        let filenameDate = 'Filtered';
-        if (this.currentFilters?.startDate && this.currentFilters?.endDate) {
-          filenameDate = `${this.currentFilters.startDate}_to_${this.currentFilters.endDate}`;
-        } else if (this.currentFilters?.startDate) {
-          filenameDate = `From_${this.currentFilters.startDate}`;
-        } else if (this.currentFilters?.endDate) {
-          filenameDate = `Until_${this.currentFilters.endDate}`;
-        } else if (groupedWorks && Object.keys(groupedWorks).length === 1) {
-          filenameDate = Object.keys(groupedWorks)[0];
+      this.workService.downloadExcel(filters).subscribe({
+        next: (blob: Blob) => {
+          // Create filename with date range
+          let filenameDate = 'All';
+          if (filters?.startDate && filters?.endDate) {
+            filenameDate = `${filters.startDate}_to_${filters.endDate}`;
+          } else if (filters?.startDate) {
+            filenameDate = `From_${filters.startDate}`;
+          } else if (filters?.endDate) {
+            filenameDate = `Until_${filters.endDate}`;
+          }
+          
+          const filename = `Works_Report_${filenameDate}_${new Date().toISOString().split('T')[0]}.xlsx`;
+          
+          // Create download link
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(url);
+          
+          this.successMessage = `Excel downloaded successfully!`;
+          this.loading = false;
+          setTimeout(() => this.successMessage = '', 3000);
+        },
+        error: (error) => {
+          console.error('Error downloading Excel:', error);
+          this.errorMessage = 'Error downloading Excel file: ' + (error.message || 'Unknown error');
+          this.loading = false;
         }
-        
-        link.download = `Works_Report_${filenameDate}_${new Date().toISOString().split('T')[0]}.pdf`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-        
-        this.successMessage = `PDF downloaded for ${worksToExport.length} filtered works!`;
-        this.loading = false;
-        setTimeout(() => this.successMessage = '', 3000);
-      } else {
-        // No date filter - show all works
-        const groupedWorks = this.groupWorksByDate(worksToExport);
-        const pdfContent = this.generateDateWisePDFContent(groupedWorks);
-        
-        const blob = new Blob([pdfContent], { type: 'application/pdf' });
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `Works_Report_All_Dates_${new Date().toISOString().split('T')[0]}.pdf`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-        
-        this.successMessage = `PDF downloaded for all ${worksToExport.length} works!`;
-        this.loading = false;
-        setTimeout(() => this.successMessage = '', 3000);
-      }
+      });
     } catch (error: unknown) {
-      console.error('Error generating PDF:', error);
+      console.error('Error in downloadWorkExcel:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      this.errorMessage = 'Error generating PDF: ' + errorMessage;
+      this.errorMessage = 'Error downloading Excel: ' + errorMessage;
       this.loading = false;
     }
-  }
-
-  private groupWorksByDate(works: any[]): { [date: string]: any[] } {
-    return works.reduce((groups: { [date: string]: any[] }, work) => {
-      const workDate = work.work_date || 'Not Assigned';
-      if (!groups[workDate]) {
-        groups[workDate] = [];
-      }
-      groups[workDate].push(work);
-      return groups;
-    }, {});
-  }
-
-  private generateDateWisePDFContent(groupedWorks: { [date: string]: any[] }): string {
-    const currentDate = new Date().toLocaleDateString();
-    const dates = Object.keys(groupedWorks).sort();
-    
-    // PDF content generation
-    let pdfContent = `
-%PDF-1.4
-1 0 obj
-<<
-/Type /Catalog
-/Pages 2 0 R
->>
-endobj
-
-2 0 obj
-<<
-/Type /Pages
-/Kids [3 0 R]
-/Count ${dates.length}
->>
-endobj`;
-
-    // Generate page for each date
-    let yOffset = 0;
-    dates.forEach((date, dateIndex) => {
-      const worksOnDate = groupedWorks[date];
-      const pageNumber = dateIndex + 1;
-      
-      pdfContent += `
-${3 + yOffset} 0 obj
-<<
-/Type /Page
-/Parent 2 0 R
-/MediaBox [0 0 612 792]
-/Contents ${4 + yOffset} 0 R
-/Resources <<
-/Font <<
-/F1 ${5 + yOffset} 0 R
-/F2 ${6 + yOffset} 0 R
->>
->>
-endobj
-
-${4 + yOffset} 0 obj
-<<
-/Length ${this.generateDateWiseStream(worksOnDate, date).length}
->>
-stream
-${this.generateDateWiseStream(worksOnDate, date)}
-endstream
-endobj
-
-${5 + yOffset} 0 obj
-<<
-/Type /Font
-/Subtype /Type1
-/BaseFont /Helvetica-Bold
->>
-endobj
-
-${6 + yOffset} 0 obj
-<<
-/Type /Font
-/Subtype /Type1
-/BaseFont /Helvetica
->>
-endobj`;
-      
-      yOffset += 4; // Increment for next page objects
-    });
-    
-    // Generate cross-reference table and trailer
-    const totalObjects = 2 + (dates.length * 5);
-    pdfContent += `
-xref
-0 ${totalObjects + 1}
-`;
-    
-    // Add xref entries
-    let xrefOffset = 450;
-    for (let i = 0; i < totalObjects; i++) {
-      if (i === 0) {
-        pdfContent += `0000000000 65535 f \n`;
-      } else {
-        pdfContent += `${String(i).padStart(10, '0')} ${xrefOffset.toString().padEnd(10, '0')} 00000 n \n`;
-      }
-      xrefOffset += 100; // Approximate offset for next object
-    }
-    
-    pdfContent += `trailer
-<<
-/Size ${totalObjects}
-/Root 1 0 R
->>
-startxref
-450
-%%EOF`;
-    
-    return pdfContent;
-  }
-
-  private generateDateWiseStream(works: any[], date: string): string {
-    let stream = 'BT /F1 16 Tf 72 720 Td (Works for ' + date + ') Tj ET\n';
-    stream += 'BT /F2 12 Tf 72 700 Td (Total: ' + works.length + ' works) Tj ET\n\n';
-    
-    // Add line separator
-    stream += 'BT /F2 8 Tf 50 680 Td (' + '='.repeat(80) + ') Tj ET\n';
-    
-    let yPosition = 650;
-    
-    works.forEach((work, index) => {
-      if (yPosition < 100) {
-        // Add new page content indicator (simplified)
-        stream += 'BT /F1 10 Tf 50 ' + yPosition + ' Td (Continued...) Tj ET\n';
-        yPosition = 720;
-      }
-      
-      // Work ID
-      stream += 'BT /F2 9 Tf 50 ' + yPosition + ' Td (' + (work.id || 'N/A') + ') Tj ET\n';
-      
-      // Branch Name
-      const branchName = this.escapePDFString(work.Branch?.BraName || 'Not Assigned');
-      stream += 'BT /F2 9 Tf 120 ' + yPosition + ' Td (' + branchName + ') Tj ET\n';
-      
-      // Work Description (full, no truncation)
-      const description = work.description && work.description.trim() 
-        ? this.escapePDFString(work.description.trim())
-        : 'No Description';
-      stream += 'BT /F2 9 Tf 280 ' + yPosition + ' Td (' + description + ') Tj ET\n';
-      
-      // Work Date
-      const workDate = work.work_date ? new Date(work.work_date).toLocaleDateString() : 'Not Set';
-      stream += 'BT /F2 9 Tf 450 ' + yPosition + ' Td (' + workDate + ') Tj ET\n';
-      
-      // Assigned Employees (full list, no truncation)
-      let assignedEmployees = 'Not Assigned';
-      if (work.WorkAssignments && work.WorkAssignments.length > 0) {
-        const employeeNames = work.WorkAssignments
-          .map((a: any) => a.Employee?.EmpName)
-          .filter(Boolean);
-        
-        if (employeeNames.length > 0) {
-          assignedEmployees = employeeNames.join(', ');
-        }
-      }
-      
-      const displayEmployees = this.escapePDFString(assignedEmployees);
-      stream += 'BT /F2 9 Tf 50 ' + yPosition + ' Td (' + displayEmployees + ') Tj ET\n';
-      
-      yPosition -= 25; // Spacing between works
-    });
-    
-    // Add summary for this date
-    yPosition -= 20;
-    stream += 'BT /F1 10 Tf 50 ' + yPosition + ' Td (Summary for ' + date + ') Tj ET\n';
-    yPosition -= 20;
-    
-    const statusCounts = this.getStatusCounts(works);
-    stream += 'BT /F2 10 Tf 70 ' + yPosition + ' Td (• Pending: ' + statusCounts.pending + ', In Progress: ' + statusCounts.inProgress + ', Completed: ' + statusCounts.completed + ') Tj ET\n';
-    
-    return stream;
-  }
-
-  private escapePDFString(text: string): string {
-    return text.replace(/[\\()]/g, '\\$&').replace(/\n/g, '\\n');
-  }
-
-  private getStatusCounts(works: any[]): { pending: number; inProgress: number; completed: number } {
-    return {
-      pending: works.filter(w => w.status === 'PENDING').length,
-      inProgress: works.filter(w => w.status === 'IN_PROGRESS').length,
-      completed: works.filter(w => w.status === 'COMPLETED').length
-    };
   }
 }

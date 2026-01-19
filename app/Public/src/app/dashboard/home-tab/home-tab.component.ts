@@ -455,60 +455,77 @@ export class HomeTabComponent implements OnInit {
 
       let content = '';
       
-      // Full page header
+      // Professional header with better formatting
       content += '\n';
-      content += ' '.repeat(35) + '🏢 AVM TRACKING SYSTEM 🏢\n\n';
-      content += ' '.repeat(38) + "📊 TODAY'S REPORT 📊\n\n";
-      content += ' '.repeat(30) + today + '\n';
-      content += '='.repeat(100) + '\n\n';
+      content += '╔════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗\n';
+      content += '║' + ' '.repeat(35) + '🏢 AVM TRACKING SYSTEM 🏢' + ' '.repeat(35) + '║\n';
+      content += '║' + ' '.repeat(38) + '📊 DAILY REPORT' + ' '.repeat(38) + '║\n';
+      content += '║' + ' '.repeat(32) + '📅 ' + today + ' 📅' + ' '.repeat(32) + '║\n';
+      content += '╚════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝\n\n';
 
-      // Works section with full page layout
+      // Works section with improved formatting
       if (this.todayWorks.length > 0) {
-        content += '🔧 WORKS DETAILS\n';
-        content += '='.repeat(100) + '\n\n';
-
-        content += 'Sr.   Branch                Description                                                   Assigned To                    Status      \n';
-        content += '-'.repeat(100) + '\n';
+        content += '┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐\n';
+        content += '│' + ' '.repeat(35) + '🔧 WORK ASSIGNMENTS' + ' '.repeat(35) + '│\n';
+        content += '├─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤\n';
+        content += '│ Sr.  │ Branch                │ Description                                                   │ Assigned To                │ Status     │\n';
+        content += '├───────┼───────────────────────┼───────────────────────────────────────────────────────────────────────┼───────────────────────────┼────────────┤\n';
 
         this.todayWorks.forEach((work, index) => {
           const employees = work.WorkAssignments?.map((a: any) => a.Employee?.EmpName).filter(Boolean).join(', ') || 'Not assigned';
-          const branch = (work.Branch?.BraName || 'Unknown').substring(0, 20);
-          const description = (work.description || 'No description').substring(0, 60);
-          const assignedTo = employees.substring(0, 30);
+          const branch = (work.Branch?.BraName || 'Unknown').substring(0, 21);
+          const description = (work.description || 'No description').substring(0, 63);
+          const assignedTo = employees.substring(0, 25);
           const status = work.status || 'N/A';
           
-          content += `${(index + 1).toString().padStart(3)}    ${branch.padEnd(20)} ${description.padEnd(60)} ${assignedTo.padEnd(30)} ${status.padEnd(12)}\n`;
+          content += `│ ${(index + 1).toString().padStart(4)} │ ${branch.padEnd(21)} │ ${description.padEnd(63)} │ ${assignedTo.padEnd(25)} │ ${status.padEnd(10)} │\n`;
         });
 
-        content += '\n' + '='.repeat(100) + '\n\n';
+        content += '└───────┴───────────────────────┴───────────────────────────────────────────────────────────────────────┴───────────────────────────┴────────────┘\n\n';
+      } else {
+        content += '┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐\n';
+        content += '│' + ' '.repeat(35) + '🔧 WORK ASSIGNMENTS' + ' '.repeat(35) + '│\n';
+        content += '├─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤\n';
+        content += '│' + ' '.repeat(35) + '📋 No work assignments for today' + ' '.repeat(35) + '│\n';
+        content += '└─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘\n\n';
       }
 
-      // Stock assignments section with full page layout
+      // Stock assignments section with improved formatting
       if (this.todayStockAssignments.length > 0) {
-        content += '📦 STOCK ASSIGNMENTS\n';
-        content += '='.repeat(100) + '\n\n';
-
-        content += 'Sr.   Stock Item                                   Quantity   Assigned To                    Remarks                       \n';
-        content += '-'.repeat(100) + '\n';
+        content += '┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐\n';
+        content += '│' + ' '.repeat(34) + '📦 INVENTORY ASSIGNMENTS' + ' '.repeat(34) + '│\n';
+        content += '├─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤\n';
+        content += '│ Sr.  │ Stock Item                                            │ Quantity │ Assigned To                │ Remarks                    │\n';
+        content += '├───────┼───────────────────────────────────────────────────────────────┼──────────┼───────────────────────────┼────────────────────────────┤\n';
 
         this.todayStockAssignments.forEach((assignment, index) => {
-          const stockName = (assignment.TotalStock?.StockName || 'Unknown Stock').substring(0, 45);
+          const stockName = (assignment.TotalStock?.StockName || 'Unknown Stock').substring(0, 55);
           const quantity = assignment.assignedQuantity?.toString() || '0';
-          const employee = (assignment.Employee?.EmpName || 'Unknown Employee').substring(0, 30);
-          const remarks = (assignment.remarks || 'No remarks').substring(0, 30);
+          const employee = (assignment.Employee?.EmpName || 'Unknown Employee').substring(0, 25);
+          const remarks = (assignment.remarks || 'No remarks').substring(0, 26);
           
-          content += `${(index + 1).toString().padStart(3)}    ${stockName.padEnd(45)} ${quantity.padStart(10)} ${employee.padEnd(30)} ${remarks.padEnd(30)}\n`;
+          content += `│ ${(index + 1).toString().padStart(4)} │ ${stockName.padEnd(55)} │ ${quantity.padStart(8)} │ ${employee.padEnd(25)} │ ${remarks.padEnd(26)} │\n`;
         });
 
-        content += '\n' + '='.repeat(100) + '\n\n';
+        content += '└───────┴───────────────────────────────────────────────────────────────┴──────────┴───────────────────────────┴────────────────────────────┘\n\n';
+      } else {
+        content += '┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐\n';
+        content += '│' + ' '.repeat(34) + '📦 INVENTORY ASSIGNMENTS' + ' '.repeat(34) + '│\n';
+        content += '├─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤\n';
+        content += '│' + ' '.repeat(33) + '📦 No inventory assignments for today' + ' '.repeat(33) + '│\n';
+        content += '└─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘\n\n';
       }
 
-      // Full page footer
-      content += '='.repeat(100) + '\n';
-      content += `🕒 Generated On: ${new Date().toLocaleString()}\n`;
-      content += '🏢 System: AVM Tracking System\n';
-      content += '🎉 THANK YOU FOR USING AVM 🎉\n';
-      content += '='.repeat(100) + '\n';
+      // Professional footer
+      content += '╔════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗\n';
+      content += '║' + ' '.repeat(30) + '📊 REPORT INFORMATION' + ' '.repeat(30) + '║\n';
+      content += '╠════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╣\n';
+      content += `║ 🕒 Generated: ${new Date().toLocaleString().padEnd(80)} ║\n`;
+      content += `║ 🏢 System:    AVM Tracking System${' '.repeat(55)} ║\n`;
+      content += `║ 📧 Contact:   admin@avm.com${' '.repeat(59)} ║\n`;
+      content += '╠════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╣\n';
+      content += '║' + ' '.repeat(28) + '🎉 THANK YOU FOR USING AVM TRACKING SYSTEM 🎉' + ' '.repeat(28) + '║\n';
+      content += '╚════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝\n';
 
       // Create and download the file
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });

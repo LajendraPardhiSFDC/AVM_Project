@@ -60,6 +60,7 @@
     
     <app-filter 
       [fields]="filterFields" 
+      [autoApply]="true"
       (filterChange)="onFilterChange($event)"
       (filterReset)="onFilterReset()">
     </app-filter>
